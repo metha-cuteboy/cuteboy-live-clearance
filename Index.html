@@ -1,8 +1,16 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<base target="_top">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CuteBoy Live Clearance</title>
+<meta name="description" content="เช็คสต๊อคสด แตะไซส์เพื่อคัดลอกโค้ด แล้ววางในคอมเมนต์ Live เพื่อ CF">
+<meta property="og:title" content="CuteBoy Live Clearance">
+<meta property="og:description" content="เช็คสต๊อคสด แตะไซส์เพื่อคัดลอกโค้ด แล้ววางในคอมเมนต์ Live เพื่อ CF">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://www.cuteboy.in.th">
 <style>
 :root{--bg:#f4f4f5;--card:#fff;--ink:#18181b;--mute:#71717a;--line:#e4e4e7;--ok:#16a34a;--lo:#ea580c;--z:#a1a1aa;--acc:#111;--promo:#e11d48;--sel:#2563eb;--tap:44px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -81,6 +89,9 @@ main{padding:8px 8px calc(96px + env(safe-area-inset-bottom));max-width:720px;ma
 .c.sel{border-color:var(--sel);background:#eff6ff;box-shadow:0 0 0 2px rgba(37,99,235,.18)}
 .c.fl{animation:fl 1.4s ease-out}@keyframes fl{0%{background:#fde047}100%{background:var(--card)}}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
+.boot{text-align:center;color:var(--mute);padding:60px 20px;font-size:14px}
+.boot .sp{width:28px;height:28px;margin:0 auto 12px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:r .8s linear infinite}
+.boot button{margin-top:14px;height:44px;padding:0 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700}
 
 /* แถบโค้ดล่าสุด (ล่างจอ) */
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -119,7 +130,7 @@ main{padding:8px 8px calc(96px + env(safe-area-inset-bottom));max-width:720px;ma
 <header>
   <div class="top">
     <div class="tt">
-      <h1 id="ttl"></h1>
+      <h1 id="ttl">CuteBoy Live Clearance</h1>
       <div class="st"><span class="dot" id="dot"></span><span id="upd">กำลังโหลดสต๊อค…</span></div>
     </div>
     <button class="ib" id="rf" aria-label="อัปเดตสต๊อค"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
@@ -143,7 +154,7 @@ main{padding:8px 8px calc(96px + env(safe-area-inset-bottom));max-width:720px;ma
   <button id="howx" aria-label="ปิดคำแนะนำ">✕</button>
 </div>
 <div class="bar" id="err" hidden>สต๊อคอาจยังไม่อัปเดตล่าสุด ระบบจะลองใหม่อัตโนมัติ</div>
-<main id="list"></main>
+<main id="list"><div class="boot"><div class="sp"></div>กำลังโหลดสินค้า…</div></main>
 
 <div id="dock" hidden>
   <div class="dk">
@@ -172,8 +183,40 @@ main{padding:8px 8px calc(96px + env(safe-area-inset-bottom));max-width:720px;ma
 </div>
 
 <script>
-const BOOT = <?!= boot ?>;
-(function(){
+/* ====== ตั้งค่า: วาง Web app URL ของ Apps Script (ลงท้ายด้วย /exec) ====== */
+const API = 'https://script.google.com/macros/s/AKfycbx66uIax19MfQYLoM2dGBejSwJq1p5WTspCrEg_Ri-KfGhT3mQuyo-FSa1lnUAb-Q55Xw/exec';
+/* ===================================================================== */
+
+const CK = 'lc_cat_v1';
+function getJSON(q, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms || 20000);
+  return fetch(API + q, { signal: ctl.signal, cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .finally(() => clearTimeout(t));
+}
+const catOnly = d => JSON.stringify({ title: d.title, copyFormat: d.copyFormat, cols: d.cols, items: d.items, charts: d.charts });
+
+// เปิดครั้งถัดไปแสดงสินค้าจากเครื่องทันที แล้วค่อยเช็คของใหม่จากระบบ
+(function boot() {
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(CK)); } catch (e) {}
+  if (cached && cached.items) start(cached);
+  getJSON('?a=all', 25000).then(d => {
+    if (!d || d.error || !d.items) throw new Error('bad data');
+    const fresh = catOnly(d);
+    try { localStorage.setItem(CK, fresh); } catch (e) {}
+    if (!cached || !cached.items) start(d);
+    else if (fresh !== catOnly(cached)) location.reload();      // สินค้าในชีทเปลี่ยน → โหลดหน้าใหม่ 1 ครั้ง
+  }).catch(err => {
+    console.error(err);
+    if (cached && cached.items) return;                          // ยังใช้ข้อมูลในเครื่องต่อได้
+    document.getElementById('list').innerHTML =
+      '<div class="boot">โหลดข้อมูลสินค้าไม่สำเร็จ<br>ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่<br><button onclick="location.reload()">ลองใหม่</button></div>';
+  });
+})();
+
+function start(BOOT) {
   const POLL_MS = 30000, STALE_MS = 120000, CALL_TIMEOUT = 30000, LOW = 2;
   const $ = s => document.querySelector(s);
   const items = BOOT.items, charts = BOOT.charts || [], cols = BOOT.cols || [];
@@ -345,21 +388,20 @@ const BOOT = <?!= boot ?>;
   function load(force) {
     if (busy && Date.now() - busy < CALL_TIMEOUT) return;
     const my = busy = Date.now(); $('#rf').classList.add('spin');
-    google.script.run
-      .withSuccessHandler(d => {
+    getJSON('?a=stock' + (force ? '&force=1' : ''), CALL_TIMEOUT)
+      .then(d => {
         if (busy !== my) return; done();
         if (d && d.stock && d.ts && d.ts !== ts) { stock = d.stock; ts = d.ts; paint(true); }
         lastErr = !!(d && d.error) || !ts;
         $('#err').hidden = !lastErr;
         if (ts) tick(); else { status('warn', 'ยังโหลดสต๊อคไม่ได้'); noStock(); }
       })
-      .withFailureHandler(e => {
+      .catch(e => {
         if (busy !== my) return; done();
         lastErr = true; $('#err').hidden = false;
         if (ts) tick(); else { status('warn', 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); noStock(); }
         console.error(e);
-      })
-      .getStock(!!force);
+      });
   }
   $('#rf').onclick = () => load(true);
   setInterval(() => { if (!document.hidden) load(false); }, POLL_MS);
@@ -399,7 +441,7 @@ const BOOT = <?!= boot ?>;
   if (ts) paint(false); else filter();
   tick();
   load(false);
-})();
+}
 </script>
 </body>
 </html>
