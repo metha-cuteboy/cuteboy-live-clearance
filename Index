@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+:root{--bg:#f4f4f5;--card:#fff;--ink:#18181b;--mute:#71717a;--line:#e4e4e7;--ok:#16a34a;--lo:#ea580c;--z:#a1a1aa;--acc:#111;--promo:#e11d48;--sel:#2563eb;--tap:44px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai",sans-serif;-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+button,a{touch-action:manipulation;cursor:pointer;font:inherit;color:inherit}
+button{border:0;background:none}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px 0;padding-top:max(8px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:8px}
+.tt{flex:1;min-width:0}
+h1{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:#a1a1aa;flex:none}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.15)}.dot.warn{background:var(--lo)}
+.ib{flex:none;width:var(--tap);height:var(--tap);border:1px solid var(--line);border-radius:12px;background:var(--card);display:inline-flex;align-items:center;justify-content:center}
+.ib:active{background:var(--line)}
+.ib.spin svg{animation:r .8s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.row2{display:flex;gap:8px;margin-top:8px}
+.srch{flex:1;min-width:0;position:relative}
+#q{width:100%;height:var(--tap);border:1px solid var(--line);border-radius:12px;padding:0 44px 0 12px;font:inherit;font-size:16px;background:var(--bg);-webkit-appearance:none;appearance:none}
+#q::-webkit-search-cancel-button{display:none}
+#qx{position:absolute;right:0;top:0;width:var(--tap);height:var(--tap);font-size:18px;color:var(--mute)}
+.tg{flex:none;height:var(--tap);padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tg[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tg.pr[aria-pressed=true]{background:var(--promo);border-color:var(--promo)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:999px;font-size:14px;white-space:nowrap}
+nav button:active{background:var(--line)}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav button small{opacity:.6;margin-left:4px;font-size:12px}
+
+/* ---------- วิธีสั่ง ---------- */
+.how{margin:8px 8px 0;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:14px;padding:10px 12px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.how ol{flex:1;padding-left:18px}
+.how li{margin:1px 0}
+.how button{flex:none;width:32px;height:32px;margin:-4px -6px 0 0;color:#1e3a8a;font-size:16px}
+.bar{margin:8px 8px 0;padding:10px 12px;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:13px}
+
+/* ---------- list ---------- */
+main{padding:8px 8px calc(96px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.sec{margin-bottom:16px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;padding:8px 4px 6px;font-weight:800;font-size:16px}
+.sh small{font-weight:400;color:var(--mute);font-size:12px}
+.it{background:var(--card);border-radius:16px;padding:10px;margin-bottom:8px;content-visibility:auto;contain-intrinsic-size:auto 170px}
+.hd{display:flex;gap:10px}
+.th{flex:none;width:88px;height:88px;border-radius:12px;background:var(--bg);overflow:hidden;padding:0;position:relative}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.it.out .th img{opacity:.45}
+.so{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:700;padding:3px 0;text-align:center}
+.bd{flex:1;min-width:0}
+.nm{font-size:14.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:3px}
+.pr b{font-size:18px;font-weight:800}
+.pr s{color:var(--mute);font-size:12.5px}
+.off{background:#fef2f2;color:var(--promo);font-weight:700;font-size:12px;border-radius:6px;padding:1px 6px}
+.tier{display:inline-flex;align-items:center;gap:4px;margin-top:5px;background:var(--promo);color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px 3px 8px}
+.scb{margin-top:6px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;display:inline-flex;align-items:center;gap:4px;vertical-align:top}
+.tier+.scb{margin-left:6px}
+.scb:active{background:var(--line)}
+
+/* ปุ่มไซส์ = แตะเพื่อคัดลอก Live Code */
+.sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:10px}
+.c{height:52px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.c i{font-style:normal;font-weight:800;font-size:15px}
+.c b{font-weight:600;font-size:11.5px;color:var(--ok)}
+.c.lo b{color:var(--lo)}
+.c:active{transform:scale(.97)}
+.c.z{background:var(--bg);border-color:var(--bg);cursor:default}
+.c.z i{color:var(--z);text-decoration:line-through}
+.c.z b{color:var(--z)}
+.c.wait b{color:var(--mute)}
+.c.sel{border-color:var(--sel);background:#eff6ff;box-shadow:0 0 0 2px rgba(37,99,235,.18)}
+.c.fl{animation:fl 1.4s ease-out}@keyframes fl{0%{background:#fde047}100%{background:var(--card)}}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+
+/* แถบโค้ดล่าสุด (ล่างจอ) */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dk{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.dk .tx{flex:1;min-width:0}
+.dk .l1{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk .l2{font-size:20px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.dk button{flex:none;height:48px;padding:0 16px;border-radius:12px;background:var(--sel);color:#fff;font-weight:700;font-size:15px}
+.dk button:active{filter:brightness(.9)}
+#toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateY(20px);opacity:0;z-index:8;background:#111;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;line-height:1.4;white-space:pre-line;text-align:center;transition:.2s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
+
+/* คัดลอกเองไม่ได้ (บางเบราว์เซอร์) */
+#man{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.mb{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px;text-align:center}
+.mb p{font-size:14px;color:var(--mute)}
+#mi{width:100%;margin:12px 0;height:56px;border:2px solid var(--sel);border-radius:12px;font-size:24px;font-weight:800;text-align:center;-webkit-user-select:all;user-select:all}
+.mb button{width:100%;height:48px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700}
+
+/* ตัวดูรูป */
+#ov{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:9}
+.ovh{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;padding-top:max(6px,env(safe-area-inset-top));color:#fff}
+.ovh span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.ovh button{width:var(--tap);height:var(--tap);border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:20px;flex:none}
+.ovb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center;padding:0 8px;position:relative}
+.ovb img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+#ov.zoom .ovb{align-items:flex-start;justify-content:flex-start}
+#ov.zoom .ovb img{max-width:none;max-height:none;width:220%}
+.ld{color:#ccc;font-size:14px;position:absolute;top:50%;left:0;right:0;text-align:center;transform:translateY(-50%)}
+.ovf{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+.ovf>*{flex:1;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.15);color:#fff}
+.ovf .x{background:#fff;color:#000}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="tt">
+      <h1 id="ttl"></h1>
+      <div class="st"><span class="dot" id="dot"></span><span id="upd">กำลังโหลดสต๊อค…</span></div>
+    </div>
+    <button class="ib" id="rf" aria-label="อัปเดตสต๊อค"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+  </div>
+  <div class="row2">
+    <div class="srch">
+      <input id="q" type="search" placeholder="ค้นหาสินค้า / โค้ด" autocomplete="off" enterkeyhint="search">
+      <button id="qx" aria-label="ล้างคำค้น" hidden>✕</button>
+    </div>
+    <button class="tg pr" id="fp" aria-pressed="false" hidden>🔥 โปร</button>
+    <button class="tg" id="fs" aria-pressed="false">มีของ</button>
+  </div>
+  <nav id="tabs"></nav>
+</header>
+
+<div class="how" id="how">
+  <ol>
+    <li>แตะ <b>ไซส์</b> ที่ต้องการ → ระบบคัดลอก <b>โค้ดสินค้า</b> ให้</li>
+    <li>กลับไปที่ <b>Facebook Live</b> แล้ว <b>วางโค้ด</b> ในคอมเมนต์เพื่อ CF</li>
+  </ol>
+  <button id="howx" aria-label="ปิดคำแนะนำ">✕</button>
+</div>
+<div class="bar" id="err" hidden>สต๊อคอาจยังไม่อัปเดตล่าสุด ระบบจะลองใหม่อัตโนมัติ</div>
+<main id="list"></main>
+
+<div id="dock" hidden>
+  <div class="dk">
+    <div class="tx"><div class="l1" id="dkn"></div><div class="l2" id="dkc"></div></div>
+    <button id="dkb">คัดลอกอีกครั้ง</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="man" hidden role="dialog" aria-modal="true">
+  <div class="mb">
+    <p>กดค้างที่โค้ดแล้วเลือก "คัดลอก"</p>
+    <input id="mi" readonly>
+    <button id="mx">เสร็จแล้ว</button>
+  </div>
+</div>
+
+<div id="ov" hidden role="dialog" aria-modal="true">
+  <div class="ovh"><span id="ovt"></span><button id="ovx" aria-label="ปิด">✕</button></div>
+  <div class="ovb" id="ovb"><div class="ld" id="ovl">กำลังโหลด…</div><img id="ovi" alt=""></div>
+  <div class="ovf">
+    <button id="ovz">ขยาย</button>
+    <a id="ovo" target="_blank" rel="noopener">เปิดรูปเต็ม</a>
+    <button class="x" id="ovc">ปิด</button>
+  </div>
+</div>
+
+<script>
+const BOOT = <?!= boot ?>;
+(function(){
+  const POLL_MS = 30000, STALE_MS = 120000, CALL_TIMEOUT = 30000, LOW = 2;
+  const $ = s => document.querySelector(s);
+  const items = BOOT.items, charts = BOOT.charts || [], cols = BOOT.cols || [];
+  const fmt = n => '฿' + Number(n).toLocaleString('en-US');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const img = (u, w) => u ? u.replace('{w}', w) : '';
+  const isFree = s => !s || s === '-' || /^(F|FREE|FREE ?SIZE|ONE ?SIZE|NO ?SIZE)$/i.test(s);
+  const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} } };
+
+  let stock = BOOT.stock || {}, ts = BOOT.ts || 0, tab = 'all', busy = 0, lastErr = false;
+  $('#ttl').textContent = BOOT.title;
+  if (store.get('how_hidden') === '1') $('#how').hidden = true;
+  $('#howx').onclick = () => { $('#how').hidden = true; store.set('how_hidden', '1'); };
+
+  /* ---------- sections ตาม Collection ---------- */
+  const secs = cols.map((name, i) => ({ id: 'c' + i, name, items: [] }));
+  items.forEach((it, i) => { it.i = i; secs[it.c].items.push(it); });
+  if (items.some(it => it.tr)) $('#fp').hidden = false;
+
+  /* ---------- render ครั้งเดียว ---------- */
+  const rowEls = [];
+  let html = '';
+  secs.forEach(sec => {
+    if (!sec.items.length) return;
+    html += '<section class="sec" data-s="' + sec.id + '"><div class="sh">' + esc(sec.name) + '<small>' + sec.items.length + ' แบบ</small></div>';
+    sec.items.forEach(it => {
+      const one = it.v.length === 1 && isFree(it.v[0][1]);
+      html += '<div class="it" data-i="' + it.i + '"><div class="hd">' +
+        (it.img ? '<button class="th" data-a="img" aria-label="ดูรูป"><img loading="lazy" decoding="async" src="' + esc(img(it.img, 240)) + '" alt=""><span class="so" hidden>สินค้าหมด</span></button>' : '<div class="th"></div>') +
+        '<div class="bd"><div class="nm">' + esc(it.n) + '</div>' +
+        '<div class="pr"><b>' + fmt(it.p) + '</b>' + (it.np ? '<s>' + fmt(it.np) + '</s><span class="off">-' + it.d + '%</span>' : '') + '</div>' +
+        (it.tr ? '<span class="tier">🔥 ' + esc(it.tr) + '</span>' : '') +
+        (it.sc >= 0 ? '<button class="scb" data-a="sc">📏 ตารางไซส์</button>' : '') +
+        '</div></div><div class="sz">' +
+        it.v.map((v, j) => '<button class="c wait" data-j="' + j + '"><i>' + (one ? 'เลือก' : esc(v[1])) + '</i><b>…</b></button>').join('') +
+        '</div></div>';
+      it.key = (it.n + ' ' + it.v.map(v => v[0]).join(' ') + ' ' + (it.tr || '')).toLowerCase();
+    });
+    html += '</section>';
+  });
+  $('#list').innerHTML = html + '<div class="empty" id="none" hidden>ไม่พบสินค้า</div>';
+  document.querySelectorAll('.it').forEach(el => {
+    const it = items[+el.dataset.i];
+    rowEls[it.i] = el; it.chips = [...el.querySelectorAll('.c')]; it.so = el.querySelector('.so');
+  });
+  const secEls = {};
+  document.querySelectorAll('.sec').forEach(el => secEls[el.dataset.s] = el);
+
+  /* ---------- tabs ---------- */
+  $('#tabs').innerHTML = '<button data-t="all" class="on">ทั้งหมด<small>' + items.length + '</small></button>' +
+    secs.filter(s => s.items.length).map(s => '<button data-t="' + s.id + '">' + esc(s.name) + '<small>' + s.items.length + '</small></button>').join('');
+  $('#tabs').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    tab = b.dataset.t;
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    filter(); window.scrollTo(0, 0);
+  };
+
+  /* ---------- สต๊อค → ปุ่มไซส์ (แก้เฉพาะที่เปลี่ยน) ---------- */
+  const qty = sku => { const q = stock[sku]; return q === undefined || q === null ? 0 : q; };
+  function paint(flash) {
+    items.forEach(it => {
+      let tot = 0;
+      it.v.forEach((v, j) => {
+        const el = it.chips[j], q = qty(v[2]);
+        tot += q;
+        const txt = q > 0 ? 'เหลือ ' + q : 'หมด';
+        const cls = 'c' + (q <= 0 ? ' z' : q <= LOW ? ' lo' : '') + (el.classList.contains('sel') ? ' sel' : '');
+        const b = el.lastChild;
+        if (b.textContent !== txt) {
+          const changed = flash && b.textContent !== '…';
+          b.textContent = txt; el.className = cls;
+          el.disabled = q <= 0;
+          el.setAttribute('aria-label', (v[1] === '-' ? '' : 'ไซส์ ' + v[1] + ' ') + txt + (q > 0 ? ' แตะเพื่อคัดลอกโค้ด ' + v[0] : ''));
+          if (changed) { void el.offsetWidth; el.classList.add('fl'); }
+        } else if (el.className.replace(' fl', '') !== cls) { el.className = cls; el.disabled = q <= 0; }
+      });
+      it.tot = tot;
+      rowEls[it.i].classList.toggle('out', tot <= 0);
+      if (it.so) it.so.hidden = tot > 0;
+    });
+    filter();
+  }
+
+  // โหลดสต๊อคไม่ได้เลย → ยังให้ลูกค้ากดคัดลอกโค้ดได้ (ไม่แสดงจำนวน)
+  function noStock() {
+    items.forEach(it => it.chips.forEach(el => {
+      if (!el.classList.contains('wait')) return;
+      el.classList.remove('wait'); el.lastChild.textContent = 'แตะเลือก';
+    }));
+  }
+
+  /* ---------- ค้นหา / กรอง ---------- */
+  const pressed = id => $(id).getAttribute('aria-pressed') === 'true';
+  function filter() {
+    const q = $('#q').value.trim().toLowerCase();
+    const onlyIn = pressed('#fs'), onlyPromo = pressed('#fp');
+    let shown = 0;
+    secs.forEach(sec => {
+      if (!sec.items.length) return;
+      const secOn = q || tab === 'all' || tab === sec.id;
+      let n = 0;
+      sec.items.forEach(it => {
+        const on = !!secOn && (!q || it.key.includes(q)) && !(onlyIn && ts && !(it.tot > 0)) && !(onlyPromo && !it.tr);
+        rowEls[it.i].hidden = !on; if (on) n++;
+      });
+      secEls[sec.id].hidden = !n; shown += n;
+    });
+    $('#none').hidden = !!shown;
+    $('#qx').hidden = !q;
+  }
+  let t;
+  $('#q').oninput = () => { clearTimeout(t); t = setTimeout(filter, 150); };
+  $('#q').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+  $('#qx').onclick = () => { $('#q').value = ''; filter(); };
+  ['#fs', '#fp'].forEach(id => $(id).onclick = () => {
+    $(id).setAttribute('aria-pressed', !pressed(id)); filter(); window.scrollTo(0, 0);
+  });
+
+  /* ---------- คัดลอก Live Code ---------- */
+  function execCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    ta.focus({ preventScroll: true }); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text, done) {
+    if (execCopy(text)) return done(true);            // ใช้ได้ใน iframe ของ Apps Script / Facebook in-app
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+    } else done(false);
+  }
+  function manualCopy(text) {
+    $('#mi').value = text; $('#man').hidden = false; document.body.classList.add('lock');
+    setTimeout(() => { $('#mi').focus(); $('#mi').select(); }, 50);
+  }
+  $('#mx').onclick = () => { $('#man').hidden = true; document.body.classList.remove('lock'); };
+
+  let toastT, last = null;
+  function toast(msg) {
+    const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function pick(it, j) {
+    const v = it.v[j];
+    const text = (BOOT.copyFormat || '{code}').replace('{code}', v[0]);
+    document.querySelectorAll('.c.sel').forEach(x => x.classList.remove('sel'));
+    it.chips[j].classList.add('sel');
+    last = { text, label: it.n + (isFree(v[1]) ? '' : ' · ' + v[1]) };
+    $('#dkn').textContent = last.label; $('#dkc').textContent = text; $('#dock').hidden = false;
+    copyText(text, ok => ok ? toast('✓ คัดลอกโค้ด ' + text + '\nไปวางในคอมเมนต์ Live ได้เลย') : manualCopy(text));
+  }
+  $('#dkb').onclick = () => { if (last) copyText(last.text, ok => ok ? toast('✓ คัดลอกโค้ด ' + last.text) : manualCopy(last.text)); };
+
+  /* ---------- โหลดสต๊อค ---------- */
+  function status(kind, text) { $('#dot').className = 'dot ' + kind; $('#upd').textContent = text; }
+  function timeText() {
+    const s = Math.round((Date.now() - ts) / 1000);
+    return 'สต๊อคสด · ' + (s < 10 ? 'อัปเดตเมื่อสักครู่' : s < 60 ? s + ' วิที่แล้ว' : Math.round(s / 60) + ' นาทีที่แล้ว');
+  }
+  function tick() { if (ts) status(lastErr || Date.now() - ts > STALE_MS ? 'warn' : 'ok', timeText()); }
+  function done() { busy = 0; $('#rf').classList.remove('spin'); }
+  function load(force) {
+    if (busy && Date.now() - busy < CALL_TIMEOUT) return;
+    const my = busy = Date.now(); $('#rf').classList.add('spin');
+    google.script.run
+      .withSuccessHandler(d => {
+        if (busy !== my) return; done();
+        if (d && d.stock && d.ts && d.ts !== ts) { stock = d.stock; ts = d.ts; paint(true); }
+        lastErr = !!(d && d.error) || !ts;
+        $('#err').hidden = !lastErr;
+        if (ts) tick(); else { status('warn', 'ยังโหลดสต๊อคไม่ได้'); noStock(); }
+      })
+      .withFailureHandler(e => {
+        if (busy !== my) return; done();
+        lastErr = true; $('#err').hidden = false;
+        if (ts) tick(); else { status('warn', 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); noStock(); }
+        console.error(e);
+      })
+      .getStock(!!force);
+  }
+  $('#rf').onclick = () => load(true);
+  setInterval(() => { if (!document.hidden) load(false); }, POLL_MS);
+  setInterval(tick, 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ts > 15000) load(false); });
+
+  /* ---------- ตัวดูรูป / ตารางไซส์ ---------- */
+  const ov = $('#ov'), ovImg = $('#ovi');
+  function setZoom(z) { ov.classList.toggle('zoom', z); $('#ovz').textContent = z ? 'พอดีจอ' : 'ขยาย'; $('#ovb').scrollTo(0, 0); }
+  function openView(src, title, canZoom) {
+    $('#ovt').textContent = title; $('#ovo').href = src;
+    $('#ovz').hidden = !canZoom; setZoom(false);
+    $('#ovl').hidden = false; $('#ovl').textContent = 'กำลังโหลด…';
+    ovImg.style.visibility = 'hidden'; ovImg.src = src;
+    ov.hidden = false; document.body.classList.add('lock');
+  }
+  function closeView() { if (ov.hidden) return; ov.hidden = true; document.body.classList.remove('lock'); ovImg.removeAttribute('src'); }
+  ovImg.onload = () => { $('#ovl').hidden = true; ovImg.style.visibility = ''; };
+  ovImg.onerror = () => { if (!ov.hidden) $('#ovl').textContent = 'โหลดรูปไม่ได้ — กด "เปิดรูปเต็ม"'; };
+  $('#ovx').onclick = closeView; $('#ovc').onclick = closeView;
+  $('#ovz').onclick = () => setZoom(!ov.classList.contains('zoom'));
+  ovImg.ondblclick = () => { if (!$('#ovz').hidden) setZoom(!ov.classList.contains('zoom')); };
+  $('#ovb').onclick = e => { if (e.target.id === 'ovb' && !ov.classList.contains('zoom')) closeView(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeView(); $('#mx').click(); } });
+
+  $('#list').onclick = e => {
+    const row = e.target.closest('.it'); if (!row) return;
+    const it = items[+row.dataset.i];
+    const chip = e.target.closest('.c');
+    if (chip) { if (!chip.disabled && !chip.classList.contains('wait')) pick(it, +chip.dataset.j); return; }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'sc') openView(charts[it.sc], 'ตารางไซส์ · ' + it.n, true);
+    else openView(img(it.img, 800), it.n, false);
+  };
+
+  /* ---------- start ---------- */
+  if (ts) paint(false); else filter();
+  tick();
+  load(false);
+})();
+</script>
+</body>
+</html>
