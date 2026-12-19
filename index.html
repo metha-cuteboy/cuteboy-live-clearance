@@ -199,18 +199,26 @@ const catOnly = d => JSON.stringify({ title: d.title, copyFormat: d.copyFormat, 
 
 // เปิดครั้งถัดไปแสดงสินค้าจากเครื่องทันที แล้วค่อยเช็คของใหม่จากระบบ
 (function boot() {
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(CK)); } catch (e) {}
-  if (cached && cached.items) start(cached);
+  let raw = null, cached = null;
+  try { raw = localStorage.getItem(CK); cached = raw ? JSON.parse(raw) : null; } catch (e) { raw = null; cached = null; }
+  if (!cached || !cached.items) { raw = null; cached = null; }
+  if (cached) start(JSON.parse(raw));          // ใช้สำเนาแยก → เทียบกับ raw ได้ตรงเสมอ
   getJSON('?a=all', 25000).then(d => {
     if (!d || d.error || !d.items) throw new Error('bad data');
     const fresh = catOnly(d);
     try { localStorage.setItem(CK, fresh); } catch (e) {}
-    if (!cached || !cached.items) start(d);
-    else if (fresh !== catOnly(cached)) location.reload();      // สินค้าในชีทเปลี่ยน → โหลดหน้าใหม่ 1 ครั้ง
+    if (!cached) return start(d);
+    if (fresh === raw) return;
+    // สินค้าในชีทเปลี่ยน → โหลดหน้าใหม่ได้ไม่เกิน 1 ครั้งต่อ 1 นาที (กันวนไม่จบ)
+    let lastReload = 0;
+    try { lastReload = Number(sessionStorage.getItem('lc_reload') || 0); } catch (e) {}
+    if (Date.now() - lastReload > 60000) {
+      try { sessionStorage.setItem('lc_reload', String(Date.now())); } catch (e) {}
+      location.reload();
+    }
   }).catch(err => {
     console.error(err);
-    if (cached && cached.items) return;                          // ยังใช้ข้อมูลในเครื่องต่อได้
+    if (cached) return;                         // ยังใช้ข้อมูลในเครื่องต่อได้
     document.getElementById('list').innerHTML =
       '<div class="boot">โหลดข้อมูลสินค้าไม่สำเร็จ<br>ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่<br><button onclick="location.reload()">ลองใหม่</button></div>';
   });
